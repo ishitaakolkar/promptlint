@@ -1,0 +1,48 @@
+{
+  "name": "promptlint",
+  "displayName": "PromptLint",
+  "description": "Static analysis for LLM prompts — ESLint for prompts.",
+  "version": "0.1.0",
+  "publisher": "promptlint",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ishitaakolkar/promptlint.git"
+  },
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": ["Linters"],
+  "keywords": ["prompt", "llm", "lint", "prompt-engineering", "ai"],
+  "activationEvents": [],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "promptlint.analyze",
+        "title": "PromptLint: Analyze Prompt"
+      }
+    ],
+    "configuration": {
+      "title": "PromptLint",
+      "properties": {
+        "promptlint.analyzeSelectionOnly": {
+          "type": "boolean",
+          "default": false,
+          "description": "When text is selected, analyze only the selection instead of the whole document."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "vscode:prepublish": "npm run compile",
+    "test": "node --test ./out/test/*.test.js"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@types/vscode": "^1.85.0",
+    "typescript": "^5.4.0"
+  }
+}
