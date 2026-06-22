@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "promptlint"
+version = "0.1.0"
+description = "Static analysis for LLM prompts — ESLint for prompts."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "PromptLint" }]
+keywords = ["llm", "prompt", "lint", "static-analysis", "prompt-engineering"]
+
+# The core engine has zero runtime dependencies by design.
+# API / LLM layers add their own extras.
+dependencies = []
+
+[project.optional-dependencies]
+api = ["fastapi>=0.110", "pydantic>=2", "uvicorn>=0.29"]
+dev = ["pytest>=8", "pytest-cov>=5"]
+
+[project.scripts]
+promptlint = "promptlint.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
