@@ -5,7 +5,8 @@ Static analysis for LLM prompts — **ESLint for prompts**.
 Paste a prompt, get a deterministic quality report: detected issues, a 0–100
 score across six categories, and actionable recommendations. This repo
 currently contains the **core analysis engine** (parser + rule engine +
-scoring) and a **FastAPI service** on top of it. The VS Code extension is next.
+scoring), a **FastAPI service**, and a self-contained **VS Code extension**
+(rules ported to TypeScript) under [extension/](extension/).
 
 ## Install
 
@@ -123,5 +124,5 @@ python -m pytest
 - [ ] Expand to 50+ rules
 - [x] FastAPI service (`POST /api/analyze`, `GET /api/rules`, `POST /api/fix`)
 - [ ] LLM-assisted analysis layer (hybrid: deterministic rules + nuance)
-- [ ] VS Code extension with inline diagnostics
+- [x] VS Code extension with inline diagnostics (see [extension/](extension/))
 - [ ] Docker deployment
