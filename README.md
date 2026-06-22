@@ -5,7 +5,7 @@ Static analysis for LLM prompts — **ESLint for prompts**.
 Paste a prompt, get a deterministic quality report: detected issues, a 0–100
 score across six categories, and actionable recommendations. This repo
 currently contains the **core analysis engine** (parser + rule engine +
-scoring). The FastAPI service and VS Code extension build on top of it.
+scoring) and a **FastAPI service** on top of it. The VS Code extension is next.
 
 ## Install
 
@@ -85,6 +85,33 @@ Add a rule by subclassing `Rule` in `src/promptlint/rules/builtin.py` and
 decorating it with `@register`. `rule_catalog()` exposes metadata for the
 planned `GET /api/rules` endpoint.
 
+## API
+
+Run the FastAPI service:
+
+```bash
+pip install -e ".[api]"
+uvicorn promptlint.api:app --reload
+```
+
+Interactive docs at `http://localhost:8000/docs`. Endpoints:
+
+| Method | Path | Description |
+|--------|------|-------------|
+| `POST` | `/api/analyze` | Full analysis report for a prompt |
+| `GET`  | `/api/rules` | Catalog of available lint rules |
+| `POST` | `/api/fix` | Deterministic improved-prompt suggestion |
+| `GET`  | `/health` | Liveness check |
+
+```bash
+curl -s localhost:8000/api/analyze -H 'content-type: application/json' \
+  -d '{"prompt":"Write a blog post about cats."}'
+```
+
+`/api/fix` is deterministic and rule-driven — it appends structural guidance
+for issues the analysis flagged (it never invents domain facts). An
+LLM-assisted rewrite is planned as a separate, opt-in layer.
+
 ## Tests
 
 ```bash
@@ -94,7 +121,7 @@ python -m pytest
 ## Roadmap
 
 - [ ] Expand to 50+ rules
-- [ ] FastAPI service (`POST /api/analyze`, `GET /api/rules`, `POST /api/fix`)
+- [x] FastAPI service (`POST /api/analyze`, `GET /api/rules`, `POST /api/fix`)
 - [ ] LLM-assisted analysis layer (hybrid: deterministic rules + nuance)
 - [ ] VS Code extension with inline diagnostics
 - [ ] Docker deployment
