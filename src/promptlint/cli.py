@@ -21,9 +21,13 @@ def main(argv: list[str] | None = None) -> int:
 
     result = analyze(text)
 
+    # Non-zero exit if any ERROR/CRITICAL, so the same CI signal is available
+    # whether the caller reads text or JSON.
+    exit_code = 1 if any(i.severity.blocking for i in result.issues) else 0
+
     if args.json:
         print(json.dumps(result.to_dict(), indent=2))
-        return 0
+        return exit_code
 
     print(f"Overall score: {result.overall_score}/100")
     for cs in result.category_scores:
@@ -34,9 +38,7 @@ def main(argv: list[str] | None = None) -> int:
     for issue in result.issues:
         print(f"[{issue.severity.value}] {issue.rule_id}: {issue.message}")
         print(f"    -> {issue.recommendation}")
-    # Non-zero exit if any ERROR/CRITICAL — useful in CI.
-    has_blocking = any(i.severity.weight >= 10 for i in result.issues)
-    return 1 if has_blocking else 0
+    return exit_code
 
 
 if __name__ == "__main__":  # pragma: no cover

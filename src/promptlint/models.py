@@ -22,8 +22,18 @@ class Severity(str, Enum):
 
     @property
     def weight(self) -> int:
-        """Score penalty weight applied per issue of this severity."""
-        return {"INFO": 1, "WARNING": 4, "ERROR": 10, "CRITICAL": 20}[self.value]
+        """Score penalty weight applied per issue of this severity.
+
+        Weights are deliberately steep so that a single serious issue moves
+        the score meaningfully rather than being diluted. See
+        :mod:`promptlint.scoring` for how the overall score is capped.
+        """
+        return {"INFO": 2, "WARNING": 8, "ERROR": 18, "CRITICAL": 35}[self.value]
+
+    @property
+    def blocking(self) -> bool:
+        """True for severities that should fail CI (ERROR and CRITICAL)."""
+        return self in (Severity.ERROR, Severity.CRITICAL)
 
 
 class Category(str, Enum):

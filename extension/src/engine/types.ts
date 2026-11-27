@@ -8,12 +8,21 @@ export enum Severity {
   CRITICAL = "CRITICAL",
 }
 
+// Steep weights so a single serious issue moves the score. Kept in lockstep
+// with promptlint.models.Severity.weight.
 export const SEVERITY_WEIGHT: Record<Severity, number> = {
-  [Severity.INFO]: 1,
-  [Severity.WARNING]: 4,
-  [Severity.ERROR]: 10,
-  [Severity.CRITICAL]: 20,
+  [Severity.INFO]: 2,
+  [Severity.WARNING]: 8,
+  [Severity.ERROR]: 18,
+  [Severity.CRITICAL]: 35,
 };
+
+// A prompt can never score above this ceiling if it carries an issue of the
+// given severity. Ordered most-serious first. Mirrors scoring.SEVERITY_CAPS.
+export const SEVERITY_CAPS: Array<[Severity, number]> = [
+  [Severity.CRITICAL, 40],
+  [Severity.ERROR, 70],
+];
 
 export enum Category {
   CLARITY = "clarity",

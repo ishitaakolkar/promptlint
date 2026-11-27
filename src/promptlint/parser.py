@@ -22,6 +22,32 @@ _ROLE_PATTERNS = [
     re.compile(r"as an? ([^,.\n]{3,60})[,.]", re.IGNORECASE),
 ]
 
+# Phrases like "as a result," match the loose "as a ___," role pattern but name
+# no persona. If the captured phrase starts with one of these, it is not a role.
+_ROLE_STOPWORDS = frozenset(
+    {
+        "result",
+        "matter",
+        "rule",
+        "consequence",
+        "example",
+        "reminder",
+        "follows",
+        "shown",
+        "mentioned",
+        "described",
+        "noted",
+        "always",
+        "usual",
+        "whole",
+        "group",
+        "team",
+        "part",
+        "side",
+        "bonus",
+    }
+)
+
 _CONSTRAINT_KEYWORDS = (
     "must",
     "should",
@@ -70,6 +96,15 @@ _OBJECTIVE_KEYWORDS = (
     "classify",
     "extract",
     "translate",
+    "explain",
+    "describe",
+    "compare",
+    "draft",
+    "compose",
+    "review",
+    "rewrite",
+    "evaluate",
+    "identify",
 )
 
 _IMPERATIVE_START = re.compile(
@@ -98,7 +133,11 @@ def parse(raw: str) -> ParsedPrompt:
     for pat in _ROLE_PATTERNS:
         m = pat.search(raw)
         if m:
-            parsed.role = m.group(1).strip()
+            candidate = m.group(1).strip()
+            first_word = candidate.lower().split()[0] if candidate.split() else ""
+            if first_word in _ROLE_STOPWORDS:
+                continue
+            parsed.role = candidate
             break
 
     for seg in _segments(raw):

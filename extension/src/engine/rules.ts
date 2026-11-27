@@ -59,7 +59,7 @@ const unclearReference: Rule = {
   id: "UNCLEAR_REFERENCE",
   severity: Severity.INFO,
   category: Category.CLARITY,
-  description: "Flags pronouns/demonstratives with no clear antecedent.",
+  description: "Flags a prompt that opens with an unresolved pronoun.",
   check(parsed) {
     const head = parsed.raw.trimStart().slice(0, 40);
     const m = /^(it|this|that|these|those)\b/i.exec(head);
@@ -107,10 +107,17 @@ const conflictingInstructions: Rule = {
   category: Category.CLARITY,
   description: "Detects mutually contradictory directives.",
   check(parsed) {
+    // A genuine conflict almost always rides on a contrast connector; requiring
+    // one trades a little recall for far fewer false positives (e.g. "a brief
+    // summary of the detailed report" names two nouns, not a conflict).
+    const contrast = /\b(but|yet|however|although|though|while|whereas|still|nonetheless|even so|at the same time)\b/i;
+    if (!contrast.test(parsed.raw)) return [];
+    // Grouped alternations: without the outer group `|` binds looser than the
+    // word boundaries and matches bare substrings anywhere.
     const pairs: Array<[RegExp, RegExp]> = [
-      [/\b(be )?concise|brief|short\b/i, /\b(detailed|comprehensive|in[- ]depth|thorough|elaborate|exhaustive)\b/i],
-      [/\bformal\b/i, /\b(casual|informal|conversational)\b/i],
-      [/\bonly\b[\s\S]*\bjson\b/i, /\b(explain|describe|narrative|prose)\b/i],
+      [/\b(?:be\s+)?(?:concise|brief|succinct|terse|short)\b/i, /\b(?:detailed|comprehensive|in[- ]depth|thorough|elaborate|exhaustive)\b/i],
+      [/\bformal\b/i, /\b(?:casual|informal|conversational)\b/i],
+      [/\bonly\s+json\b/i, /\b(?:explain|describe|narrative|prose)\b/i],
     ];
     const issues: Issue[] = [];
     for (const [a, b] of pairs) {
@@ -119,7 +126,7 @@ const conflictingInstructions: Rule = {
       if (ma && mb) {
         issues.push(mk(this,
           `Conflicting directives: '${ma[0].trim()}' vs '${mb[0].trim()}'.`,
-          "Resolve the conflict — keep one directive or scope each to a different part of the output.",
+          "Resolve the conflict: keep one directive or scope each to a different part of the output.",
           mb[0], { start: mb.index, end: mb.index + mb[0].length }));
       }
     }

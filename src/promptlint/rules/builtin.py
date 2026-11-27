@@ -51,10 +51,7 @@ class UnclearReference(Rule):
     id = "UNCLEAR_REFERENCE"
     severity = Severity.INFO
     category = Category.CLARITY
-    description = "Flags pronouns/demonstratives with no clear antecedent."
-
-    _refs = re.compile(r"\b(it|this|that|these|those|the above|the former|the latter)\b",
-                       re.IGNORECASE)
+    description = "Flags a prompt that opens with an unresolved pronoun."
 
     def check(self, parsed: ParsedPrompt) -> Iterable[Issue]:
         # Only flag if the prompt opens with a bare reference (no prior noun).
@@ -118,18 +115,33 @@ class ConflictingInstructions(Rule):
     category = Category.CLARITY
     description = "Detects mutually contradictory directives."
 
+    # Each pair is two opposing directive families. Note the grouped
+    # alternations: without the outer group, ``|`` would bind looser than the
+    # word boundaries and match bare substrings anywhere in the text.
     _pairs = [
-        (re.compile(r"\b(be )?concise|brief|short\b", re.IGNORECASE),
-         re.compile(r"\b(detailed|comprehensive|in[- ]depth|thorough|elaborate|exhaustive)\b",
+        (re.compile(r"\b(?:be\s+)?(?:concise|brief|succinct|terse|short)\b", re.IGNORECASE),
+         re.compile(r"\b(?:detailed|comprehensive|in[- ]depth|thorough|elaborate|exhaustive)\b",
                     re.IGNORECASE)),
         (re.compile(r"\bformal\b", re.IGNORECASE),
-         re.compile(r"\b(casual|informal|conversational)\b", re.IGNORECASE)),
-        (re.compile(r"\bonly\b.*\bjson\b", re.IGNORECASE | re.DOTALL),
-         re.compile(r"\b(explain|describe|narrative|prose)\b", re.IGNORECASE)),
+         re.compile(r"\b(?:casual|informal|conversational)\b", re.IGNORECASE)),
+        (re.compile(r"\bonly\s+json\b", re.IGNORECASE),
+         re.compile(r"\b(?:explain|describe|narrative|prose)\b", re.IGNORECASE)),
     ]
+
+    # A genuine conflict almost always rides on a contrast connector
+    # ("be concise *but* comprehensive"). Requiring one trades a little recall
+    # for a large drop in false positives: "a brief summary of the detailed
+    # report" names two different nouns and should not be flagged.
+    _contrast = re.compile(
+        r"\b(but|yet|however|although|though|while|whereas|still|"
+        r"nonetheless|even so|at the same time)\b",
+        re.IGNORECASE,
+    )
 
     def check(self, parsed: ParsedPrompt) -> Iterable[Issue]:
         text = parsed.raw
+        if not self._contrast.search(text):
+            return
         for a, b in self._pairs:
             ma, mb = a.search(text), b.search(text)
             if ma and mb:
@@ -139,7 +151,7 @@ class ConflictingInstructions(Rule):
                         f"'{mb.group(0).strip()}'."
                     ),
                     recommendation=(
-                        "Resolve the conflict — keep one directive or scope each "
+                        "Resolve the conflict: keep one directive or scope each "
                         "to a different part of the output."
                     ),
                     matched_text=mb.group(0),

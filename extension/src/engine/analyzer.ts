@@ -7,6 +7,7 @@ import {
   Category,
   CategoryScore,
   Issue,
+  SEVERITY_CAPS,
   SEVERITY_WEIGHT,
   Severity,
 } from "./types";
@@ -39,14 +40,26 @@ export function analyze(prompt: string): AnalysisResult {
     [Category.SAFETY]: 0,
     [Category.RELIABILITY]: 0,
   };
-  for (const issue of issues) penalties[issue.category] += SEVERITY_WEIGHT[issue.severity];
+  let totalPenalty = 0;
+  for (const issue of issues) {
+    penalties[issue.category] += SEVERITY_WEIGHT[issue.severity];
+    totalPenalty += SEVERITY_WEIGHT[issue.severity];
+  }
 
   const categoryScores: CategoryScore[] = (Object.values(Category) as Category[]).map(
     (category) => ({ category, score: clamp(100 - penalties[category]) })
   );
-  const overallScore = Math.round(
-    categoryScores.reduce((s, c) => s + c.score, 0) / categoryScores.length
-  );
+
+  // Overall penalises every issue, then is capped by the most serious issue
+  // present so a single critical/error can't be averaged away.
+  let overallScore = clamp(100 - totalPenalty);
+  const present = new Set(issues.map((i) => i.severity));
+  for (const [severity, cap] of SEVERITY_CAPS) {
+    if (present.has(severity)) {
+      overallScore = Math.min(overallScore, cap);
+      break;
+    }
+  }
 
   // Deduplicated recommendations, order preserved.
   const seen = new Set<string>();
