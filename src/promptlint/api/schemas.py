@@ -9,9 +9,18 @@ from typing import Optional
 
 from pydantic import BaseModel, Field
 
+# Upper bound on prompt size the API will accept. Guards the regex engine
+# against pathologically large payloads; comfortably above any real prompt.
+MAX_PROMPT_CHARS = 20_000
+
 
 class AnalyzeRequest(BaseModel):
-    prompt: str = Field(..., min_length=1, description="Raw prompt text to analyze.")
+    prompt: str = Field(
+        ...,
+        min_length=1,
+        max_length=MAX_PROMPT_CHARS,
+        description="Raw prompt text to analyze.",
+    )
 
 
 class SpanModel(BaseModel):
@@ -46,7 +55,7 @@ class RuleModel(BaseModel):
 
 
 class FixRequest(BaseModel):
-    prompt: str = Field(..., min_length=1)
+    prompt: str = Field(..., min_length=1, max_length=MAX_PROMPT_CHARS)
 
 
 class FixResponse(BaseModel):

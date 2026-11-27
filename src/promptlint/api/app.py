@@ -8,7 +8,10 @@ Endpoints:
 
 from __future__ import annotations
 
+import os
+
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
 from ..analyzer import analyze as analyze_prompt
 from ..fix import suggest_fix
@@ -25,6 +28,21 @@ app = FastAPI(
     title="PromptLint API",
     version="0.1.0",
     description="Static analysis for LLM prompts.",
+)
+
+# CORS so a browser-based client (e.g. the planned web playground) can call the
+# API. Origins are read from PROMPTLINT_CORS_ORIGINS (comma-separated); defaults
+# to "*" for local development. Lock this down in production.
+_origins = [
+    o.strip()
+    for o in os.getenv("PROMPTLINT_CORS_ORIGINS", "*").split(",")
+    if o.strip()
+]
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=_origins or ["*"],
+    allow_methods=["GET", "POST"],
+    allow_headers=["*"],
 )
 
 
