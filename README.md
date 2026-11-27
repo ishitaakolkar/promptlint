@@ -61,8 +61,18 @@ AnalysisResult   → score, issues, recommendations, severity distribution
 ```
 
 Everything is deterministic: the same prompt always produces the same report.
-Each issue carries an optional character `Span` so the planned VS Code
-extension can highlight inline.
+Each issue carries an optional character `Span` so the VS Code extension can
+highlight inline.
+
+### Scoring
+
+Each category starts at 100 and is penalised by the weighted severity of its
+issues. The **overall** score starts at 100, is penalised by every issue, and
+is then *capped* by the most serious issue present: a prompt with a `CRITICAL`
+safety flag can never score above **40**, and one with an `ERROR` never above
+**70**. This is deliberate — averaging penalties across six categories let a
+jailbreak attempt score in the 90s, so the headline number could not tell a
+dangerous prompt from a good one. The cap makes the score trustworthy.
 
 ## Rules
 

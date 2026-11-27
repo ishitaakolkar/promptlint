@@ -9,12 +9,17 @@ description = "Static analysis for LLM prompts — ESLint for prompts."
 readme = "README.md"
 requires-python = ">=3.9"
 license = { text = "MIT" }
-authors = [{ name = "PromptLint" }]
+authors = [{ name = "Ishita Akolkar", email = "akolkarishita@gmail.com" }]
 keywords = ["llm", "prompt", "lint", "static-analysis", "prompt-engineering"]
 
 # The core engine has zero runtime dependencies by design.
 # API / LLM layers add their own extras.
 dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/ishitaakolkar/promptlint"
+Repository = "https://github.com/ishitaakolkar/promptlint"
+Issues = "https://github.com/ishitaakolkar/promptlint/issues"
 
 [project.optional-dependencies]
 api = ["fastapi>=0.110", "pydantic>=2", "uvicorn>=0.29"]
