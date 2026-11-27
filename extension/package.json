@@ -3,33 +3,70 @@
   "displayName": "PromptLint",
   "description": "Static analysis for LLM prompts — ESLint for prompts.",
   "version": "0.1.0",
-  "publisher": "promptlint",
+  "publisher": "ishitaakolkar",
+  "author": {
+    "name": "Ishita Akolkar"
+  },
   "license": "MIT",
   "repository": {
     "type": "git",
     "url": "https://github.com/ishitaakolkar/promptlint.git"
+  },
+  "bugs": {
+    "url": "https://github.com/ishitaakolkar/promptlint/issues"
+  },
+  "homepage": "https://github.com/ishitaakolkar/promptlint#readme",
+  "galleryBanner": {
+    "color": "#1e1e1e",
+    "theme": "dark"
   },
   "engines": {
     "vscode": "^1.85.0"
   },
   "categories": ["Linters"],
   "keywords": ["prompt", "llm", "lint", "prompt-engineering", "ai"],
-  "activationEvents": [],
+  "activationEvents": ["onStartupFinished"],
   "main": "./out/extension.js",
   "contributes": {
     "commands": [
       {
         "command": "promptlint.analyze",
         "title": "PromptLint: Analyze Prompt"
+      },
+      {
+        "command": "promptlint.fix",
+        "title": "PromptLint: Improve Prompt"
       }
     ],
     "configuration": {
       "title": "PromptLint",
       "properties": {
+        "promptlint.run": {
+          "type": "string",
+          "enum": ["manual", "onSave", "onType"],
+          "enumDescriptions": [
+            "Only analyze when you run the command.",
+            "Analyze automatically when a file is saved.",
+            "Analyze automatically as you type (debounced)."
+          ],
+          "default": "onSave",
+          "description": "When to analyze automatically."
+        },
+        "promptlint.languages": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": ["markdown", "plaintext"],
+          "description": "Language ids analyzed automatically. Files named *.prompt or *.prompt.* are always included."
+        },
+        "promptlint.includeAllFiles": {
+          "type": "boolean",
+          "default": false,
+          "description": "Analyze every file automatically, ignoring the language list. Noisy on source code; the whole document is treated as one prompt."
+        },
         "promptlint.analyzeSelectionOnly": {
           "type": "boolean",
           "default": false,
-          "description": "When text is selected, analyze only the selection instead of the whole document."
+          "description": "When text is selected, the manual command analyzes only the selection instead of the whole document."
         }
       }
     }
