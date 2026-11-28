@@ -11,6 +11,13 @@ const ROLE_PATTERNS: RegExp[] = [
   /as an? ([^,.\n]{3,60})[,.]/i,
 ];
 
+// Phrases like "as a result," match the loose role pattern but name no persona.
+const ROLE_STOPWORDS = new Set([
+  "result", "matter", "rule", "consequence", "example", "reminder", "follows",
+  "shown", "mentioned", "described", "noted", "always", "usual", "whole",
+  "group", "team", "part", "side", "bonus",
+]);
+
 const CONSTRAINT_KEYWORDS = [
   "must", "should", "do not", "don't", "never", "only", "at most",
   "at least", "no more than", "limit", "maximum", "minimum", "within", "exactly",
@@ -24,7 +31,8 @@ const OUTPUT_KEYWORDS = [
 const OBJECTIVE_KEYWORDS = [
   "goal", "objective", "your task", "the task is", "in order to", "so that",
   "summarize", "generate", "write", "create", "analyze", "classify",
-  "extract", "translate",
+  "extract", "translate", "explain", "describe", "compare", "draft",
+  "compose", "review", "rewrite", "evaluate", "identify",
 ];
 
 const IMPERATIVE_START =
@@ -54,7 +62,10 @@ export function parse(raw: string): ParsedPrompt {
   for (const pat of ROLE_PATTERNS) {
     const m = pat.exec(raw);
     if (m) {
-      parsed.role = m[1].trim();
+      const candidate = m[1].trim();
+      const firstWord = candidate.toLowerCase().split(/\s+/)[0] ?? "";
+      if (ROLE_STOPWORDS.has(firstWord)) continue;
+      parsed.role = candidate;
       break;
     }
   }
